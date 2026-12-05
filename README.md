@@ -72,17 +72,20 @@
 
 ## 🚀 실행
 
-준비물: JDK 21, Maven, PostgreSQL
+필요한 것: Java 21, Maven, Docker
 
 ```bash
 cd artifacts/shuttle
-export PGHOST=localhost PGPORT=5432 PGDATABASE=shuttle PGUSER=... PGPASSWORD=...
-psql -h $PGHOST -U $PGUSER -d $PGDATABASE -f db/schema.sql   # 스키마 원본 (반복 실행 안전)
-export ADMIN_PIN=... SESSION_SECRET=... SEED_DEMO_DATA=true PORT=8080
-mvn spring-boot:run      # http://localhost:8080
-mvn test                 # 단위 + 통합 테스트
+docker compose up -d                  # PostgreSQL 16, 처음 뜰 때 db/schema.sql 자동 적용
+cp .env.example .env                  # ADMIN_PIN, SESSION_SECRET 두 값만 채우면 됩니다
+set -a; source .env; set +a
+mvn spring-boot:run
 ```
 
-- `ADMIN_PIN`(4자 이상), `SESSION_SECRET`(16자 이상)이 없으면 서버가 기동하지 않아요. 값은 저장소에 두지 않아요.
-- 관리자 화면에서 시뮬레이터를 켜면 가상 셔틀 2대가 시연 노선을 돌아요.
+- 학생 화면: http://localhost:8080
+- 관리자 화면: http://localhost:8080/admin 에서 `.env`에 넣은 `ADMIN_PIN`으로 로그인 → "시뮬레이터" 탭에서 켜면 가상 셔틀 2대가 시연 노선을 돕니다. 실제 버스나 휴대폰 없이 전체 흐름을 볼 수 있습니다.
+- 테스트: 같은 터미널에서 `mvn test` (단위 17개, 통합 5개). 통합 테스트는 같은 DB에 `shuttle_test` 스키마를 따로 만들어 씁니다.
+
+환경 변수 설명은 [`.env.example`](artifacts/shuttle/.env.example)에 있습니다. PIN 같은 비밀 값은 저장소에 두지 않습니다.
+
 - 부하 테스트: `load-test/run.sh <이름>`
