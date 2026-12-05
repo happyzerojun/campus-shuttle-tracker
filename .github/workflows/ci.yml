@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Maven test (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: shuttle
+          POSTGRES_PASSWORD: shuttle
+          POSTGRES_DB: shuttle
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U shuttle" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: '5432'
+      PGDATABASE: shuttle
+      PGUSER: shuttle
+      PGPASSWORD: shuttle
+    defaults:
+      run:
+        working-directory: artifacts/shuttle
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: artifacts/shuttle/pom.xml
+      - name: Test
+        run: mvn -B -ntp test
+      - name: Test summary
+        if: always()
+        run: |
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import glob, xml.etree.ElementTree as ET
+          t = f = e = s = 0
+          for p in glob.glob('target/surefire-reports/TEST-*.xml'):
+              r = ET.parse(p).getroot()
+              t += int(r.get('tests', 0)); f += int(r.get('failures', 0))
+              e += int(r.get('errors', 0)); s += int(r.get('skipped', 0))
+          print('### 테스트 결과')
+          print(f'| 전체 | 통과 | 실패 | 오류 | 건너뜀 |\n|---|---|---|---|---|\n| {t} | {t-f-e-s} | {f} | {e} | {s} |')
+          PY
