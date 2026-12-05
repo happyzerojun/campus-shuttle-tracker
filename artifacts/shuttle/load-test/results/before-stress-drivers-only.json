@@ -1,0 +1,34 @@
+{
+  "name": "before-stress-drivers-only",
+  "config": {
+    "buses": 200,
+    "sendIntervalS": 1,
+    "students": 0,
+    "durationS": 40,
+    "rampS": 15
+  },
+  "locationPost": {
+    "count": 7989,
+    "perSecond": 199.7,
+    "errorRatePct": 0,
+    "medMs": 7,
+    "p95Ms": 11.3,
+    "p99Ms": 14.6,
+    "maxMs": 191.8
+  },
+  "studentPageLoad": {
+    "p95Ms": null,
+    "errorRatePct": 0
+  },
+  "webSocket": {
+    "connectErrorRatePct": 0,
+    "droppedConnections": 0,
+    "framesPerSecond": 0,
+    "busUpdatesPerSecond": 0,
+    "deliveryMedMs": null,
+    "deliveryP95Ms": null,
+    "deliveryP99Ms": null,
+    "deliveryMaxMs": null
+  },
+  "httpFailedRatePct": 0
+}

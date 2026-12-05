@@ -1,0 +1,34 @@
+{
+  "name": "before-spec-300",
+  "config": {
+    "buses": 20,
+    "sendIntervalS": 5,
+    "students": 300,
+    "durationS": 60,
+    "rampS": 15
+  },
+  "locationPost": {
+    "count": 240,
+    "perSecond": 4,
+    "errorRatePct": 0,
+    "medMs": 17.7,
+    "p95Ms": 28.1,
+    "p99Ms": 38,
+    "maxMs": 39.6
+  },
+  "studentPageLoad": {
+    "p95Ms": 5.9,
+    "errorRatePct": 0
+  },
+  "webSocket": {
+    "connectErrorRatePct": 0,
+    "droppedConnections": 0,
+    "framesPerSecond": 1049,
+    "busUpdatesPerSecond": 1049,
+    "deliveryMedMs": 15,
+    "deliveryP95Ms": 25,
+    "deliveryP99Ms": 32,
+    "deliveryMaxMs": 52
+  },
+  "httpFailedRatePct": 0
+}

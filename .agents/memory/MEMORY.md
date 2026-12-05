@@ -2,3 +2,4 @@
 - [Java/Maven 환경 특이점](java-env-quirks.md) — nix jdk21만 동작, mvn은 포그라운드로, 두 번째 인스턴스를 띄우면 열린 운행이 닫힌다.
 - [로그인 뒤 화면 검증 방법](signed-in-ui-check.md) — 스크린샷 도구는 로그인 불가; 헤드리스 크로미움을 CDP로 조작해 관리자/기사 화면을 확인했다.
 - [같은 도로 왕복 구간 투영](route-projection-overlap.md) — 좌표만으로 투영하면 진행 거리가 뒤로 튄다; 이동 방향과 "거리 골짜기" 분리가 필요.
+- [테스트·부하 측정 환경의 함정](test-and-load-env.md) — Testcontainers 불가(테스트 스키마로 대체), 같은 머신 k6는 웹소켓 초당 3만 건에서 먼저 밀림.

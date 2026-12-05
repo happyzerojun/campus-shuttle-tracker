@@ -5,7 +5,8 @@
 ## Run & Operate
 
 - 워크플로 `artifacts/shuttle: web` — 셔틀 서비스 개발 서버 (Spring Boot, `mvn spring-boot:run`)
-- `pnpm --filter @workspace/shuttle run test` — 단위 테스트 (Maven)
+- `pnpm --filter @workspace/shuttle run test` — 단위 + 통합 테스트 (Maven, 약 1분). 통합 테스트는 내장 PostgreSQL의 `shuttle_test` 스키마를 매번 새로 만들어 쓴다
+- `artifacts/shuttle/load-test/run.sh <이름>` — k6 부하 테스트(개발 서버 대상). 끝나면 `cleanup.sh`로 시험용 데이터 삭제
 - `pnpm --filter @workspace/shuttle run db:apply` — `artifacts/shuttle/db/schema.sql`을 개발 DB에 적용 (멱등)
 - `pnpm --filter @workspace/shuttle run build` — `target/shuttle.jar` 생성
 - 필수 환경 변수: `ADMIN_PIN`, `SESSION_SECRET`, `PG*` (없으면 기동 실패). 선택: `SEED_DEMO_DATA`, `DEMO_DRIVER_PIN`
@@ -31,6 +32,7 @@
 - 최신 위치(`bus_location_latest`, 버스당 1행 upsert)와 이력(`location_history`, 배치 INSERT)을 분리. upsert는 `recorded_at`이 더 최신일 때만 갱신.
 - 같은 버스의 열린 운행은 부분 유니크 인덱스(`uq_trip_one_open_per_bus`)로 DB가 막는다.
 - 기사 → 서버는 HTTP POST, 서버 → 학생만 STOMP. 클라이언트의 STOMP SEND는 전부 버린다.
+- 위치 방송은 받는 즉시가 아니라 1초마다 버스당 최신 1건을 묶어 `LOCATIONS` 메시지로 보낸다(부하 테스트에서 방송량이 먼저 한계에 닿음).
 - "신호 끊김"은 서버 수신 시각 기준 30초. 순서 판단은 기기 측정 시각 기준.
 - 스키마는 `db/schema.sql`이 원본이고 JPA는 `ddl-auto: validate`만 한다.
 - Express API 서버가 `/api`를 쓰므로 셔틀 API는 `/v1`, 웹소켓은 `/ws`.
@@ -53,6 +55,7 @@
 - `application.yml`에서 필수 환경 변수는 `${VAR:}`처럼 빈 기본값을 두고 `AppProperties` 검증으로 막는다. `${VAR}`로 쓰면 변수가 없을 때 그 글자가 그대로 값이 된다.
 - 개발 환경의 `ADMIN_PIN`, `DEMO_DRIVER_PIN`은 시연용 일반 환경 변수다. 공개 배포 전에 `ADMIN_PIN`을 Secret으로 새로 넣는다.
 - 시뮬레이터 상태는 메모리에 있어 서버를 다시 시작하면 꺼진다.
+- Testcontainers는 이 환경에서 쓰지 않는다(Ryuk 기동 실패, 끄면 테스트 프로세스가 강제 종료됨). 이유는 README "테스트".
 
 ## Pointers
 

@@ -335,10 +335,15 @@
     } else if (event.type === 'ROUTES_CHANGED') {
       scheduleRouteReload();
       return;
-    } else if (event.bus && !state.endedTrips.has(event.bus.tripId)) {
-      const current = state.buses.get(event.bus.busId);
-      if (current && current.view.tripId !== event.bus.tripId) removeBus(event.bus.busId);
-      upsertBus(event.bus);
+    } else {
+      // 위치는 여러 버스가 한 메시지(buses)로 묶여 오고, 운행 시작은 한 대(bus)씩 온다.
+      const buses = event.buses || (event.bus ? [event.bus] : []);
+      for (const bus of buses) {
+        if (state.endedTrips.has(bus.tripId)) continue;
+        const current = state.buses.get(bus.busId);
+        if (current && current.view.tripId !== bus.tripId) removeBus(bus.busId);
+        upsertBus(bus);
+      }
     }
     renderSheet();
   }

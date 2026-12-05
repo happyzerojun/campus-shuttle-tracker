@@ -1,0 +1,34 @@
+{
+  "name": "after-spec-300",
+  "config": {
+    "buses": 20,
+    "sendIntervalS": 5,
+    "students": 300,
+    "durationS": 60,
+    "rampS": 15
+  },
+  "locationPost": {
+    "count": 240,
+    "perSecond": 4,
+    "errorRatePct": 0,
+    "medMs": 8,
+    "p95Ms": 12.2,
+    "p99Ms": 15.1,
+    "maxMs": 15.5
+  },
+  "studentPageLoad": {
+    "p95Ms": 4.4,
+    "errorRatePct": 0
+  },
+  "webSocket": {
+    "connectErrorRatePct": 0,
+    "droppedConnections": 0,
+    "framesPerSecond": 260,
+    "busUpdatesPerSecond": 1035,
+    "deliveryMedMs": 325,
+    "deliveryP95Ms": 967,
+    "deliveryP99Ms": 1018,
+    "deliveryMaxMs": 1038
+  },
+  "httpFailedRatePct": 0
+}

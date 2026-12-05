@@ -58,6 +58,10 @@ app:
     default-speed-mps: 5.0
     speed-window-seconds: 90
     min-moving-speed-mps: 1.0
+  broadcast:
+    # 위치 방송 주기. 이 시간 동안 들어온 위치를 버스당 최신 1건으로 묶어 한 메시지로 보낸다.
+    # 길수록 메시지 수가 줄고, 학생 화면 반영은 최대 이만큼 늦어진다.
+    interval-ms: 1000
   history:
     flush-interval-ms: 5000
     batch-size: 500
