@@ -1,0 +1,34 @@
+kind = "web"
+previewPath = "/"
+title = "조선대 셔틀버스 실시간 위치"
+description = "조선대학교 교내 셔틀버스의 실시간 위치를 지도에서 보여 주는 웹 서비스. 학생은 셔틀 위치와 정류장별 도착 예상 시간을 확인하고, 기사는 휴대폰으로 위치를 전송하며, 관리자는 노선·정류장·차량과 운행 통계, 시뮬레이터를 관리한다."
+version = "1.0.0"
+id = "artifacts/shuttle"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23133
+
+[services.development]
+run = "pnpm --filter @workspace/shuttle run dev"
+
+[services.production]
+
+[services.production.build]
+args = [ "pnpm", "--filter", "@workspace/shuttle", "run", "build" ]
+
+[services.production.run]
+args = [ "java", "-jar", "artifacts/shuttle/target/shuttle.jar" ]
+
+[services.production.run.env]
+PORT = "23133"
+BASE_PATH = "/"
+
+[services.production.health.startup]
+path = "/healthz"
+
+[services.env]
+PORT = "23133"
+BASE_PATH = "/"

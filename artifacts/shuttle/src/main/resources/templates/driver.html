@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('기사 화면 · 조선대 셔틀')}"></head>
+<body class="page-form">
+<header th:replace="~{fragments/layout :: topbar('driver')}"></header>
+
+<main class="narrow">
+  <div id="notice" class="notice" role="alert" hidden></div>
+
+  <!-- 1. 로그인 -->
+  <section id="view-login" class="card" hidden>
+    <h1>기사 로그인</h1>
+    <p class="muted">운행할 차량을 고르고 차량 PIN을 입력하세요.</p>
+    <form id="login-form" autocomplete="off">
+      <label class="field">
+        <span>차량</span>
+        <select id="login-bus" required></select>
+      </label>
+      <label class="field">
+        <span>PIN</span>
+        <input id="login-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required
+               autocomplete="off" placeholder="숫자 4~8자리">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">로그인</button>
+    </form>
+  </section>
+
+  <!-- 2. 운행 시작 전 -->
+  <section id="view-idle" class="card" hidden>
+    <p class="eyebrow">운행 대기</p>
+    <h1 id="idle-bus"></h1>
+    <form id="start-form">
+      <label class="field">
+        <span>노선</span>
+        <select id="start-route" required></select>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block btn-xl">운행 시작</button>
+    </form>
+    <p class="muted small">운행을 시작하면 이 휴대폰의 위치를 5초마다 서버로 보냅니다. 위치 권한을 허용해 주세요.</p>
+    <button id="logout-btn" type="button" class="btn btn-ghost btn-block">다른 차량으로 로그인</button>
+  </section>
+
+  <!-- 3. 운행 중 -->
+  <section id="view-running" class="card" hidden>
+    <p class="eyebrow eyebrow-live"><span class="pulse" aria-hidden="true"></span>운행 중</p>
+    <h1 id="run-bus"></h1>
+    <p id="run-route" class="muted"></p>
+
+    <dl class="status-list">
+      <div><dt>위치(GPS)</dt><dd id="st-gps">확인 중…</dd></div>
+      <div><dt>마지막 전송</dt><dd id="st-sent">아직 없음</dd></div>
+      <div><dt>전송 대기</dt><dd id="st-queue">0건</dd></div>
+      <div><dt>운행 시간</dt><dd id="st-elapsed">-</dd></div>
+    </dl>
+
+    <button id="end-btn" type="button" class="btn btn-danger btn-block btn-xl">운행 종료</button>
+    <p class="muted small">운행 중에는 이 화면을 켜 둔 채로 두세요. 화면이 꺼지거나 다른 앱으로 넘어가면 위치 전송이 멈출 수 있습니다.</p>
+  </section>
+</main>
+
+<noscript><p class="noscript">이 서비스는 자바스크립트를 켜야 사용할 수 있습니다.</p></noscript>
+
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/driver.js}"></script>
+</body>
+</html>

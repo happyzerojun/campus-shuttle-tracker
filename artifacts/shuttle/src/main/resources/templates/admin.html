@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('관리자 · 조선대 셔틀')}"></head>
+<body class="page-form">
+<header th:replace="~{fragments/layout :: topbar('admin')}"></header>
+
+<main class="wide">
+  <div id="notice" class="notice" role="alert" hidden></div>
+
+  <section id="view-login" class="card narrow-card" hidden>
+    <h1>관리자 로그인</h1>
+    <form id="login-form" autocomplete="off">
+      <label class="field">
+        <span>관리자 PIN</span>
+        <input id="login-pin" type="password" inputmode="numeric" required autocomplete="off">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">로그인</button>
+    </form>
+  </section>
+
+  <div id="view-admin" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="sim" class="tab is-active">시뮬레이터</button>
+      <button type="button" role="tab" data-tab="routes" class="tab">노선·정류장</button>
+      <button type="button" role="tab" data-tab="buses" class="tab">차량</button>
+      <button type="button" role="tab" data-tab="trips" class="tab">운행 기록</button>
+      <button type="button" role="tab" data-tab="stats" class="tab">대기시간 통계</button>
+      <button type="button" id="logout-btn" class="tab tab-end">로그아웃</button>
+    </div>
+
+    <!-- 시뮬레이터 -->
+    <section id="tab-sim" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>가짜 GPS 시뮬레이터</h2>
+          <span id="sim-state" class="badge">확인 중</span>
+        </div>
+        <p class="muted">가상 차량을 노선 위에서 움직여 실제 기사 화면과 같은 경로로 위치를 보냅니다.
+          <a th:href="@{/}" target="_blank" rel="noopener">학생 화면 열기</a></p>
+        <form id="sim-form" class="row">
+          <label class="field grow">
+            <span>노선</span>
+            <select id="sim-route" required></select>
+          </label>
+          <label class="field">
+            <span>속도 (km/h)</span>
+            <input id="sim-speed" type="number" min="5" max="60" step="1" value="25" required>
+          </label>
+          <button id="sim-start" type="submit" class="btn btn-primary">시뮬레이터 켜기</button>
+          <button id="sim-stop" type="button" class="btn btn-danger" hidden>시뮬레이터 끄기</button>
+        </form>
+        <div id="sim-buses"></div>
+      </div>
+    </section>
+
+    <!-- 노선·정류장 -->
+    <section id="tab-routes" class="tab-panel" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2>노선</h2>
+          <div id="route-list" class="list"></div>
+          <h3 id="route-form-title">노선 등록</h3>
+          <form id="route-form">
+            <label class="field"><span>이름</span><input id="route-name" maxlength="100" required></label>
+            <label class="field"><span>설명 (선택)</span><input id="route-desc" maxlength="500"></label>
+            <div class="row">
+              <label class="field"><span>색상</span><input id="route-color" type="color" value="#0B4DA2"></label>
+              <label class="check"><input id="route-circular" type="checkbox" checked> 순환 노선</label>
+              <label class="check"><input id="route-active" type="checkbox" checked> 운영 중</label>
+            </div>
+            <div class="row">
+              <button type="submit" class="btn btn-primary" id="route-submit">등록</button>
+              <button type="button" class="btn btn-ghost" id="route-cancel" hidden>취소</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 id="stop-title">정류장</h2>
+          <p id="stop-hint" class="muted">왼쪽에서 노선을 선택하세요.</p>
+          <div id="stop-editor" hidden>
+            <div id="admin-map" class="map map-small" role="application" aria-label="정류장 위치 선택 지도"></div>
+            <p class="muted small">지도를 누르면 그 위치의 위도·경도가 아래 입력란에 들어갑니다.</p>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>순서</th><th>이름</th><th>위도</th><th>경도</th><th></th></tr></thead>
+                <tbody id="stop-rows"></tbody>
+              </table>
+            </div>
+            <h3 id="stop-form-title">정류장 추가</h3>
+            <form id="stop-form">
+              <div class="row">
+                <label class="field grow"><span>이름</span><input id="stop-name" maxlength="100" required></label>
+                <label class="field field-narrow"><span>순서</span><input id="stop-seq" type="number" min="1" step="1"></label>
+              </div>
+              <div class="row">
+                <label class="field grow"><span>위도</span><input id="stop-lat" type="number" step="any" min="-90" max="90" required></label>
+                <label class="field grow"><span>경도</span><input id="stop-lng" type="number" step="any" min="-180" max="180" required></label>
+              </div>
+              <div class="row">
+                <button type="submit" class="btn btn-primary" id="stop-submit">추가</button>
+                <button type="button" class="btn btn-ghost" id="stop-cancel" hidden>취소</button>
+                <button type="button" class="btn btn-ghost" id="path-reset" hidden>경로를 정류장 직선 연결로 바꾸기</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 차량 -->
+    <section id="tab-buses" class="tab-panel" hidden>
+      <div class="grid-2">
+        <div class="card">
+          <h2>차량</h2>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>이름</th><th>차량 번호</th><th>구분</th><th>상태</th><th></th></tr></thead>
+              <tbody id="bus-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 id="bus-form-title">차량 등록</h2>
+          <form id="bus-form" autocomplete="off">
+            <label class="field"><span>이름</span><input id="bus-name" maxlength="50" required></label>
+            <label class="field"><span>차량 번호 (선택)</span><input id="bus-plate" maxlength="20"></label>
+            <label class="check" id="bus-sim-wrap"><input id="bus-sim" type="checkbox"> 가상 차량 (시뮬레이터 전용, 기사 로그인 불가)</label>
+            <label class="field" id="bus-pin-wrap">
+              <span id="bus-pin-label">기사 PIN (숫자 4~8자리)</span>
+              <input id="bus-pin" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" autocomplete="new-password">
+            </label>
+            <label class="check" id="bus-active-wrap" hidden><input id="bus-active" type="checkbox" checked> 사용 중</label>
+            <div class="row">
+              <button type="submit" class="btn btn-primary" id="bus-submit">등록</button>
+              <button type="button" class="btn btn-ghost" id="bus-cancel" hidden>취소</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 운행 기록 -->
+    <section id="tab-trips" class="tab-panel" hidden>
+      <div class="card">
+        <div class="card-head">
+          <h2>날짜별 운행 기록</h2>
+          <label class="field field-inline"><span>날짜</span><input id="trip-date" type="date" required></label>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>차량</th><th>노선</th><th>시작</th><th>종료</th><th>운행 시간</th><th>종료 사유</th><th>위치 기록</th><th></th></tr></thead>
+            <tbody id="trip-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 통계 -->
+    <section id="tab-stats" class="tab-panel" hidden>
+      <div class="card">
+        <h2>정류장별 평균 대기시간</h2>
+        <form id="stats-form" class="row">
+          <label class="field grow"><span>노선</span><select id="stats-route" required></select></label>
+          <label class="field"><span>시작일</span><input id="stats-from" type="date" required></label>
+          <label class="field"><span>종료일</span><input id="stats-to" type="date" required></label>
+          <button type="submit" class="btn btn-primary">조회</button>
+        </form>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>순서</th><th>정류장</th><th>도착 횟수</th><th>평균 배차 간격</th><th>평균 대기시간</th></tr></thead>
+            <tbody id="stats-rows"></tbody>
+          </table>
+        </div>
+        <p id="stats-note" class="muted small"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<noscript><p class="noscript">이 서비스는 자바스크립트를 켜야 사용할 수 있습니다.</p></noscript>
+
+<script th:src="@{/webjars/leaflet/dist/leaflet.js}"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

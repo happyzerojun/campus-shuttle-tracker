@@ -1,0 +1,79 @@
+server:
+  port: ${PORT}
+  servlet:
+    context-path: ${BASE_PATH:/}
+  compression:
+    enabled: true
+  shutdown: graceful
+
+spring:
+  application:
+    name: chosun-shuttle
+  datasource:
+    # Replit 내장 PostgreSQL. DATABASE_URL은 JDBC 형식이 아니므로 PG* 변수로 조립한다.
+    url: jdbc:postgresql://${PGHOST}:${PGPORT:5432}/${PGDATABASE}?reWriteBatchedInserts=true&ApplicationName=chosun-shuttle
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    open-in-view: false
+    hibernate:
+      # 스키마 원본은 db/schema.sql. 애플리케이션은 기동 시 DDL을 실행하지 않고 검증만 한다.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  thymeleaf:
+    cache: ${THYMELEAF_CACHE:true}
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true
+  lifecycle:
+    timeout-per-shutdown-phase: 10s
+
+app:
+  # 필수 환경 변수. 값이 없으면 기동에 실패한다(조용한 기본값 없음).
+  # 주의: 기본값 없는 ${ADMIN_PIN} 으로 쓰면 변수가 없을 때 스프링이 "${ADMIN_PIN}" 글자 그대로를 값으로 넣는다.
+  # 빈 기본값(:)을 두어 "비어 있음"으로 만들고 AppProperties 검증에서 기동을 막는다.
+  admin-pin: ${ADMIN_PIN:}
+  token-secret: ${SESSION_SECRET:}
+  # true일 때만, 그리고 DB가 비어 있을 때만 시연용 노선/차량을 넣는다.
+  seed-demo-data: ${SEED_DEMO_DATA:false}
+  # 시연용 실제 차량(기사 화면 로그인용)의 PIN. 비어 있으면 그 차량은 만들지 않는다.
+  demo-driver-pin: ${DEMO_DRIVER_PIN:}
+  zone: Asia/Seoul
+  token-ttl-hours: 12
+  location:
+    # 마지막 수신 후 이 시간이 지나면 학생 화면에 "신호 끊김"으로 표시
+    stale-after-seconds: 30
+    # 기기 시계 오차 허용치. 이보다 미래인 recorded_at은 거부한다.
+    max-future-skew-seconds: 10
+    max-batch-size: 100
+  eta:
+    # 최근 속도를 알 수 없거나 정차 중일 때 쓰는 가정 속도 (약 18km/h)
+    default-speed-mps: 5.0
+    speed-window-seconds: 90
+    min-moving-speed-mps: 1.0
+  history:
+    flush-interval-ms: 5000
+    batch-size: 500
+    max-buffer-size: 50000
+  simulator:
+    tick-ms: 3000
+    default-speed-kmh: 25
+    dwell-seconds: 12
+  stats:
+    stop-radius-meters: 50
+    visit-gap-seconds: 90
+    max-headway-minutes: 60
+  trip:
+    # 위치가 이만큼 오지 않은 운행은 자동 종료한다(종료 버튼을 잊은 경우 대비).
+    auto-end-after-minutes: 30
+
+logging:
+  level:
+    kr.chosun.shuttle: INFO

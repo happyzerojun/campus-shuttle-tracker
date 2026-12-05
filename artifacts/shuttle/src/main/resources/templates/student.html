@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('조선대 셔틀버스 실시간 위치')}"></head>
+<body class="page-student">
+<header th:replace="~{fragments/layout :: topbar('student')}"></header>
+
+<main class="student">
+  <div class="map-wrap">
+    <div id="map" class="map" role="application" aria-label="셔틀버스 실시간 위치 지도"></div>
+    <div id="conn" class="conn conn-wait" role="status">연결 중…</div>
+  </div>
+
+  <section class="sheet" aria-label="셔틀 운행 정보">
+    <div id="stop-chips" class="chips" role="tablist" aria-label="정류장 선택"></div>
+    <div id="sheet-body" class="sheet-body" aria-live="polite">
+      <p class="muted">운행 정보를 불러오는 중입니다…</p>
+    </div>
+  </section>
+</main>
+
+<noscript><p class="noscript">이 서비스는 자바스크립트를 켜야 사용할 수 있습니다.</p></noscript>
+
+<script th:src="@{/webjars/leaflet/dist/leaflet.js}"></script>
+<script th:src="@{/webjars/stomp__stompjs/bundles/stomp.umd.min.js}"></script>
+<script th:src="@{/js/common.js}"></script>
+<script th:src="@{/js/student.js}"></script>
+</body>
+</html>

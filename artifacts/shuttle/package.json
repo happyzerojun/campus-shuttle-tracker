@@ -1,0 +1,13 @@
+{
+  "name": "@workspace/shuttle",
+  "version": "0.0.0",
+  "private": true,
+  "description": "조선대 셔틀버스 실시간 위치 추적 (Spring Boot). pnpm 스크립트는 Maven 명령을 감싸는 얇은 래퍼입니다.",
+  "scripts": {
+    "dev": "bash ./scripts/dev.sh",
+    "build": "mvn -B -q -DskipTests package",
+    "start": "java -jar target/shuttle.jar",
+    "test": "mvn -B -q test",
+    "db:apply": "bash ./scripts/apply-schema.sh"
+  }
+}
