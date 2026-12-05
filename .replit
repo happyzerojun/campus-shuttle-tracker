@@ -26,6 +26,4 @@ packages = ["jdk21", "maven", "k6"]
 [userenv]
 
 [userenv.development]
-ADMIN_PIN = "738225"
-DEMO_DRIVER_PIN = "9217"
 SEED_DEMO_DATA = "true"
