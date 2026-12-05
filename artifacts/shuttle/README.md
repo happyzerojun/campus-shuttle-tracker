@@ -37,8 +37,7 @@ Leaflet과 STOMP 클라이언트는 CDN이 아니라 WebJars로 서버가 직접
 | `SEED_DEMO_DATA` | 아니오 | `true`이고 DB에 노선과 차량이 하나도 없을 때만 시연용 노선·차량을 넣습니다. |
 | `DEMO_DRIVER_PIN` | 아니오 | 시연용 실제 차량 "셔틀 3호"의 PIN. 비어 있으면 그 차량은 만들지 않습니다. |
 
-개발 환경에는 시연용으로 `ADMIN_PIN`, `DEMO_DRIVER_PIN`, `SEED_DEMO_DATA=true`가 일반 환경 변수로 들어 있습니다.
-공개 배포를 하게 되면 `ADMIN_PIN`은 반드시 Secret으로 새 값을 넣어야 합니다.
+`ADMIN_PIN`과 `DEMO_DRIVER_PIN`은 저장소에 두지 않고 Replit Secrets로만 넣습니다. 저장소의 `.replit`에는 `SEED_DEMO_DATA=true`만 일반 환경 변수로 들어 있습니다.
 
 ### 시뮬레이터로 확인하는 방법
 
