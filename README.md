@@ -46,11 +46,20 @@
 - **개선**: 1초마다 버스당 최신 1건을 묶어 한 메시지로 방송합니다. 대가로 명세 부하에서는 화면 반영이 최대 약 1초 늦어집니다. 위치가 5초마다 오는 데이터라 받아들였습니다.
 - **한계**: k6와 서버가 같은 머신이고, 각 수치는 40~60초 1회 실행입니다. 개선 전의 10초 지연은 서버보다 k6 수신 쪽 한계였을 가능성이 큽니다. 자세한 해석은 앱 README의 "이 수치의 한계"에 있습니다.
 
-## 실행
+## 로컬 실행
+
+필요한 것: Java 21, Maven, Docker
 
 ```bash
 cd artifacts/shuttle
+docker compose up -d                  # PostgreSQL 16, 처음 뜰 때 db/schema.sql 자동 적용
+cp .env.example .env                  # ADMIN_PIN, SESSION_SECRET 두 값만 채우면 됩니다
+set -a; source .env; set +a
 mvn spring-boot:run
 ```
 
-필수 환경 변수: `ADMIN_PIN`, `SESSION_SECRET`, PostgreSQL 접속 정보(`PGHOST` 등). 관리자 화면에서 시뮬레이터를 켜면 가상 셔틀 2대가 시연 노선을 돕니다.
+- 학생 화면: http://localhost:8080
+- 관리자 화면: http://localhost:8080/admin 에서 `.env`에 넣은 `ADMIN_PIN`으로 로그인 → "시뮬레이터" 탭에서 켜면 가상 셔틀 2대가 시연 노선을 돕니다. 실제 버스나 휴대폰 없이 전체 흐름을 볼 수 있습니다.
+- 테스트: 같은 터미널에서 `mvn test` (단위 17개, 통합 5개). 통합 테스트는 같은 DB에 `shuttle_test` 스키마를 따로 만들어 씁니다.
+
+환경 변수 설명은 [`.env.example`](artifacts/shuttle/.env.example)에 있습니다. PIN 같은 비밀 값은 저장소에 두지 않습니다.

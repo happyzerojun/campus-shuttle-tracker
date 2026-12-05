@@ -27,6 +27,8 @@ Leaflet과 STOMP 클라이언트는 CDN이 아니라 WebJars로 서버가 직접
 | `pnpm --filter @workspace/shuttle run db:apply` | `db/schema.sql`을 개발 DB에 적용 (여러 번 실행해도 안전) |
 | `pnpm --filter @workspace/shuttle run build` | 실행 가능한 `target/shuttle.jar` 생성 |
 
+Replit 밖에서 실행하는 방법(docker compose + `.env`)은 저장소 루트 README의 "로컬 실행"에 있습니다. `PORT`를 주지 않으면 8080으로 뜹니다.
+
 ### 환경 변수
 
 | 이름 | 필수 | 설명 |

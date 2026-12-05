@@ -1,0 +1,17 @@
+# 로컬 실행용 PostgreSQL. 처음 뜰 때 db/schema.sql을 자동으로 적용한다.
+# 값은 로컬 전용이고 .env.example의 PG* 값과 같다.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: shuttle
+      POSTGRES_USER: shuttle
+      POSTGRES_PASSWORD: shuttle
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - shuttle-db:/var/lib/postgresql/data
+
+volumes:
+  shuttle-db:
