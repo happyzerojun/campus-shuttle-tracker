@@ -23,7 +23,7 @@ class TokenServiceTest {
                 new AppProperties.Location(30, 10, 100),
                 new AppProperties.Eta(5.0, 90, 1.0),
                 new AppProperties.History(5000, 500, 50000),
-                new AppProperties.Simulator(3000, 25, 12),
+                new AppProperties.Simulator(3000, 25, 12, false),
                 new AppProperties.Stats(50, 90, 60),
                 new AppProperties.Trip(30));
         return new TokenService(props, Clock.fixed(now, ZoneOffset.UTC));

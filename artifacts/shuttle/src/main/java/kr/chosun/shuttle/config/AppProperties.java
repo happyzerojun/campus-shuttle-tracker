@@ -53,7 +53,8 @@ public record AppProperties(
     public record Simulator(
             @Positive long tickMs,
             @Positive double defaultSpeedKmh,
-            @Min(0) int dwellSeconds) {
+            @Min(0) int dwellSeconds,
+            boolean autostart) {
     }
 
     public record Stats(

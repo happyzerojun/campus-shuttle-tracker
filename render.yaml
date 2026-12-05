@@ -1,0 +1,26 @@
+# Render Blueprint: 셔틀 학생 화면 공개 데모 (무료 플랜)
+# DB는 Neon 등 외부 PostgreSQL을 쓰고, 접속 정보는 처음 만들 때 대시보드에서 입력한다.
+services:
+  - type: web
+    name: chosun-shuttle-demo
+    runtime: docker
+    plan: free
+    rootDir: artifacts/shuttle
+    autoDeploy: false
+    envVars:
+      - key: SEED_DEMO_DATA
+        value: "true"
+      - key: SIMULATOR_AUTOSTART
+        value: "true"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PIN
+        sync: false
+      - key: PGHOST
+        sync: false
+      - key: PGDATABASE
+        sync: false
+      - key: PGUSER
+        sync: false
+      - key: PGPASSWORD
+        sync: false

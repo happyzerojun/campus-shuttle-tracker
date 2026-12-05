@@ -70,6 +70,9 @@ app:
     tick-ms: 3000
     default-speed-kmh: 25
     dwell-seconds: 12
+    # 공개 데모용: 서버가 뜰 때 첫 번째 시뮬레이션 가능 노선에서 시뮬레이터를 자동으로 켠다.
+    # 시뮬레이터 상태는 메모리에만 있어서, 무료 호스팅처럼 잠들었다 깨는 환경에서도 깨어날 때마다 다시 켜진다.
+    autostart: ${SIMULATOR_AUTOSTART:false}
   stats:
     stop-radius-meters: 50
     visit-gap-seconds: 90

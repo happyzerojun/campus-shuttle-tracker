@@ -14,6 +14,8 @@ import kr.chosun.shuttle.config.AppProperties;
 import kr.chosun.shuttle.domain.Bus;
 import kr.chosun.shuttle.domain.BusRepository;
 import kr.chosun.shuttle.domain.OpenTrip;
+import kr.chosun.shuttle.domain.Route;
+import kr.chosun.shuttle.domain.RouteRepository;
 import kr.chosun.shuttle.domain.TripRepository;
 import kr.chosun.shuttle.geo.GeoUtils;
 import kr.chosun.shuttle.geo.RouteGeometry;
@@ -69,6 +71,7 @@ public class SimulatorService implements ApplicationRunner {
     }
 
     private final BusRepository busRepository;
+    private final RouteRepository routeRepository;
     private final TripRepository tripRepository;
     private final TripService tripService;
     private final RouteShapeService shapes;
@@ -82,9 +85,11 @@ public class SimulatorService implements ApplicationRunner {
     private double speedMps;
     private Instant lastTick;
 
-    public SimulatorService(BusRepository busRepository, TripRepository tripRepository, TripService tripService,
+    public SimulatorService(BusRepository busRepository, RouteRepository routeRepository,
+            TripRepository tripRepository, TripService tripService,
             RouteShapeService shapes, LocationIngestService ingest, Clock clock, AppProperties props) {
         this.busRepository = busRepository;
+        this.routeRepository = routeRepository;
         this.tripRepository = tripRepository;
         this.tripService = tripService;
         this.shapes = shapes;
@@ -99,6 +104,27 @@ public class SimulatorService implements ApplicationRunner {
         for (OpenTrip orphan : tripRepository.findOpenOfSimulatedBuses()) {
             tripService.end(orphan.tripId(), EndReason.SERVER_RESTART);
         }
+        if (config.autostart()) {
+            autostart();
+        }
+    }
+
+    /** 활성 노선 중 id가 가장 작은 것부터 시도해 처음 성공한 노선에서 켠다. 실패해도 서버 기동은 막지 않는다. */
+    private void autostart() {
+        List<Route> routes = routeRepository.findAll().stream()
+                .filter(Route::isActive)
+                .sorted(java.util.Comparator.comparing(Route::getId))
+                .toList();
+        for (Route route : routes) {
+            try {
+                start(route.getId(), null);
+                log.info("시뮬레이터 자동 시작 (SIMULATOR_AUTOSTART): route={}", route.getId());
+                return;
+            } catch (ApiException e) {
+                log.info("노선 {}에서는 시뮬레이터를 켤 수 없음: {}", route.getId(), e.getMessage());
+            }
+        }
+        log.warn("SIMULATOR_AUTOSTART가 켜져 있지만 시뮬레이션할 수 있는 노선이나 가상 차량이 없습니다.");
     }
 
     public synchronized Status start(long routeId, Double speedKmh) {
