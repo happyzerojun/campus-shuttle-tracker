@@ -68,7 +68,15 @@
 
 ## ✨ 화면
 
-> 화면 GIF 준비 중이에요. 지도 타일(OpenStreetMap)을 불러올 수 있는 환경에서 시뮬레이터를 켜고 녹화할 예정이에요.
+**▶ 내레이션 시연 영상 (61초, 목소리·배경음 포함)**
+
+https://github.com/user-attachments/assets/03a085dc-3389-430a-9bf7-72e42def1175
+
+<sub>재생이 안 되면 [영상 파일](docs/demo/narrated.mp4)을 열어 주세요.</sub>
+
+**GIF** (가상 셔틀 2대를 시뮬레이터로 돌린 화면)
+
+![캠퍼스 셔틀 시연](docs/demo/demo.gif)
 
 ## 🚀 실행
 
