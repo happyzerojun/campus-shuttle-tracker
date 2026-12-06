@@ -68,9 +68,9 @@
 
 ## ✨ 화면
 
-**▶ 내레이션 시연 영상 (61초, 목소리·배경음 포함)**
+**▶ 내레이션 시연 영상 (57초, 목소리·배경음 포함)**
 
-https://github.com/user-attachments/assets/03a085dc-3389-430a-9bf7-72e42def1175
+https://github.com/user-attachments/assets/9daaad26-0b1c-43b0-a36f-78eb1af501fe
 
 <sub>재생이 안 되면 [영상 파일](docs/demo/narrated.mp4)을 열어 주세요.</sub>
 
